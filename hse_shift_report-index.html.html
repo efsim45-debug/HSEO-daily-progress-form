@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Shift HSE Activities Summary Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap');
+
+:root {
+  --navy: #0a1f3c;
+  --blue: #1a4a8a;
+  --accent: #e8a020;
+  --light: #f4f7fb;
+  --border: #c8d8ee;
+  --text: #1a2c44;
+  --muted: #5a7a9a;
+  --white: #ffffff;
+  --section-bg: #eef3fa;
+  --yes-color: #1a7a40;
+  --no-color: #c0392b;
+  --radius: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'Barlow', sans-serif;
+  background: linear-gradient(160deg, #0a1f3c 0%, #0d2b54 50%, #1a3a6a 100%);
+  min-height: 100vh;
+  padding: 16px 12px 40px;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+.page-wrapper { max-width: 820px; margin: 0 auto; }
+
+/* HEADER */
+.report-header {
+  background: linear-gradient(135deg, var(--navy) 0%, #0f2d5e 60%, #163a7a 100%);
+  border-radius: var(--radius) var(--radius) 0 0;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.header-top {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 2px solid rgba(232,160,32,0.35);
+}
+.logo-emblem {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--accent), #f0b030);
+  border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(232,160,32,0.3);
+}
+.logo-emblem span:first-child { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:15px; color:var(--navy); line-height:1; }
+.logo-emblem span:last-child  { font-size:7px; font-weight:700; color:var(--navy); letter-spacing:1px; }
+.header-titles { flex:1; min-width:0; }
+.header-company { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:11px; color:var(--accent); letter-spacing:2.5px; text-transform:uppercase; margin-bottom:3px; }
+.header-main-title { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(15px,4vw,23px); color:var(--white); line-height:1.15; }
+.header-project { font-size:11px; color:rgba(255,255,255,.55); letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+.header-badges { display:flex; gap:8px; flex-shrink:0; }
+.badge { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:8px; padding:6px 10px; font-size:10px; font-weight:600; color:rgba(255,255,255,.6); letter-spacing:.5px; text-align:center; min-width:56px; }
+.badge strong { display:block; font-size:13px; color:white; font-family:'Barlow Condensed',sans-serif; }
+.header-bottom { background:rgba(0,0,0,.22); padding:8px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; }
+.auto-date { font-size:12px; color:rgba(255,255,255,.65); }
+.auto-date span { color:var(--accent); font-weight:600; }
+
+/* FORM BODY */
+.form-body {
+  background:var(--white);
+  padding:clamp(14px,4vw,26px) clamp(12px,4vw,26px);
+  border-radius:0 0 var(--radius) var(--radius);
+  box-shadow:0 8px 32px rgba(0,0,0,.28);
+}
+
+/* Section card */
+.form-section { margin-bottom:14px; border:1.5px solid var(--border); border-radius:var(--radius); overflow:hidden; transition:box-shadow .2s; }
+.form-section:hover { box-shadow:0 4px 18px rgba(10,31,60,.09); }
+.section-header { background:linear-gradient(90deg,var(--section-bg),#f8fbff); padding:10px 14px; display:flex; align-items:center; gap:10px; border-bottom:1.5px solid var(--border); }
+.section-num { background:var(--navy); color:white; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px; min-width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.section-title { font-weight:600; font-size:14px; color:var(--navy); }
+.section-content { padding:14px; }
+
+/* Inputs */
+label.fl { font-size:12px; font-weight:500; color:var(--muted); display:block; margin-bottom:5px; }
+input[type="text"], input[type="number"], textarea, select {
+  width:100%; padding:10px 12px;
+  border:1.5px solid var(--border); border-radius:8px;
+  font-family:'Barlow',sans-serif; font-size:14px; color:var(--text);
+  background:#fafcff; transition:border-color .2s, box-shadow .2s; outline:none;
+  -webkit-appearance:none;
+}
+input:focus, textarea:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(26,74,138,.1); background:white; }
+textarea { resize:vertical; min-height:76px; }
+select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a7a9a' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:32px; }
+
+/* Yes/No */
+.yn-group { display:flex; gap:10px; flex-wrap:wrap; }
+.yn-btn { display:inline-flex; align-items:center; gap:8px; padding:9px 20px; border-radius:8px; border:1.5px solid var(--border); cursor:pointer; font-size:14px; font-weight:600; color:var(--muted); background:#f7f9fc; transition:all .18s; user-select:none; min-width:80px; justify-content:center; -webkit-tap-highlight-color:transparent; }
+.yn-btn input { display:none; }
+.yn-dot { width:10px; height:10px; border-radius:50%; border:2px solid currentColor; transition:background .15s; flex-shrink:0; }
+.yn-btn.yes-btn:has(input:checked) { background:#e8f7ee; border-color:var(--yes-color); color:var(--yes-color); }
+.yn-btn.no-btn:has(input:checked)  { background:#fdecea; border-color:var(--no-color);  color:var(--no-color); }
+.yn-btn:has(input:checked) .yn-dot { background:currentColor; }
+
+/* Conditional */
+.conditional { display:none; margin-top:12px; padding:13px 14px; background:#f4f8ff; border-radius:8px; border-left:3px solid var(--blue); animation:si .18s ease; }
+@keyframes si { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:translateY(0)} }
+.conditional.active { display:block; }
+
+/* Grid */
+.form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.field-group { margin-bottom:10px; }
+.field-group:last-child { margin-bottom:0; }
+
+/* Chips */
+.insp-options { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.insp-chip { padding:7px 14px; border:1.5px solid var(--border); border-radius:20px; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; background:white; transition:all .15s; -webkit-tap-highlight-color:transparent; }
+.insp-chip input { display:none; }
+.insp-chip:has(input:checked) { background:var(--navy); border-color:var(--navy); color:white; }
+
+/* PTW check */
+.check-option { padding:11px 13px; border:1.5px solid var(--border); border-radius:8px; cursor:pointer; transition:all .15s; background:white; margin-bottom:8px; }
+.check-option:last-child { margin-bottom:0; }
+.check-option:has(input:checked) { border-color:var(--blue); background:#eef3ff; }
+.check-label { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; font-weight:500; color:var(--text); }
+.check-label input[type="checkbox"] { width:17px; height:17px; accent-color:var(--blue); cursor:pointer; flex-shrink:0; }
+.check-sub { display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.check-option:has(input:checked) .check-sub { display:block; }
+
+/* Status rows */
+.status-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid #f0f4f8; flex-wrap:wrap; }
+.status-row:last-child { border-bottom:none; }
+.status-label { font-size:13px; color:var(--text); flex:1; min-width:160px; }
+.status-yn { display:flex; gap:8px; }
+.status-yn .yn-btn { padding:7px 16px; font-size:13px; min-width:64px; }
+
+/* Counter */
+.obs-counter { display:flex; align-items:center; gap:10px; }
+.obs-counter input { width:90px; text-align:center; font-size:22px; font-weight:700; font-family:'Barlow Condensed',sans-serif; color:var(--navy); }
+.counter-btn { width:38px; height:38px; background:var(--navy); color:white; border:none; border-radius:8px; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .15s; flex-shrink:0; -webkit-tap-highlight-color:transparent; }
+.counter-btn:hover { background:var(--blue); }
+.counter-btn:active { transform:scale(.95); }
+
+/* Submit */
+.submit-area { margin-top:22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.btn-submit { background:linear-gradient(135deg,var(--navy),var(--blue)); color:white; border:none; padding:14px 30px; border-radius:9px; font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:1px; cursor:pointer; transition:all .2s; box-shadow:0 4px 16px rgba(10,31,60,.3); display:flex; align-items:center; gap:8px; text-transform:uppercase; -webkit-tap-highlight-color:transparent; }
+.btn-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(10,31,60,.4); }
+.btn-submit:active { transform:translateY(0); }
+.btn-reset { background:white; color:var(--muted); border:1.5px solid var(--border); padding:14px 22px; border-radius:9px; font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:600; cursor:pointer; transition:all .2s; text-transform:uppercase; }
+.btn-reset:hover { border-color:var(--muted); color:var(--text); }
+
+/* Toast */
+.toast { position:fixed; bottom:20px; right:20px; left:20px; max-width:380px; margin:0 auto; background:var(--navy); color:white; padding:13px 20px; border-radius:10px; font-size:14px; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,.3); transform:translateY(90px); opacity:0; transition:all .3s; z-index:9999; display:flex; align-items:center; gap:10px; }
+.toast.show { transform:translateY(0); opacity:1; }
+
+/* RESPONSIVE */
+@media (max-width:600px){
+  body { padding:10px 8px 36px; }
+  .header-badges { display:none; }
+  .header-top { padding:12px; gap:10px; }
+  .logo-emblem { width:44px; height:44px; }
+  .logo-emblem span:first-child { font-size:13px; }
+  .form-grid { grid-template-columns:1fr; }
+  .section-content { padding:12px; }
+  .section-title { font-size:13px; }
+  .yn-btn { padding:9px 14px; font-size:13px; flex:1; }
+  .status-row { flex-direction:column; align-items:flex-start; }
+  .btn-submit, .btn-reset { width:100%; justify-content:center; }
+  .submit-area { flex-direction:column; }
+  .insp-chip { font-size:12px; padding:6px 12px; }
+}
+@media (min-width:601px) and (max-width:768px){
+  .form-grid { grid-template-columns:repeat(2,1fr); }
+  .header-badges { display:none; }
+}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- HEADER -->
+  <div class="report-header">
+    <div class="header-top">
+      <div class="logo-emblem"><span>EFS</span><span>EFSIM</span></div>
+      <div class="header-titles">
+        <div class="header-company">EFSIM · Trojena Project</div>
+        <div class="header-main-title">Daily Shift HSE Activities Summary Report</div>
+        <div class="header-project">Health · Safety · Environment</div>
+      </div>
+      <div class="header-badges">
+        <div class="badge"><strong id="headerDate">—</strong>Date</div>
+        <div class="badge"><strong id="headerShift">—</strong>Shift</div>
+      </div>
+    </div>
+    <div class="header-bottom">
+      <div class="auto-date">Report Date: <span id="autoDateDisplay">…</span></div>
+      <div class="auto-date" style="font-size:10px;opacity:.4;">Form v2.0 · HSE Division</div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-body">
+   <form id="hseForm">
+
+    <!-- 1 HSEO -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">1</div><div class="section-title">HSEO Name</div></div>
+      <div class="section-content">
+        <div class="field-group">
+          <label class="fl">Select Officer</label>
+          <select id="hseoSelect" onchange="handleHSEO()">
+            <option value="">— Select HSEO —</option>
+            <option value="Abdul Hady">Abdul Hady</option>
+            <option value="Zain Irfan">Zain Irfan</option>
+            <option value="Saad Alghamdi">Saad Alghamdi</option>
+            <option value="other">Other (specify)</option>
+          </select>
+        </div>
+        <div id="hseoOther" class="conditional">
+          <label class="fl">Enter Name Manually</label>
+          <input type="text" id="hseoManual" placeholder="Full name of HSEO…">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 DATE -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">2</div><div class="section-title">Date</div></div>
+      <div class="section-content">
+        <input type="text" id="reportDate" readonly style="background:#f0f4fa;color:var(--navy);font-weight:600;cursor:default;">
+      </div>
+    </div>
+
+    <!-- 3 SHIFT -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">3</div><div class="section-title">Shift</div></div>
+      <div class="section-content">
+        <div class="yn-group">
+          <label class="yn-btn yes-btn"><input type="radio" name="shift" value="Day" onchange="updateBadges()"><span class="yn-dot"></span>☀️ Day</label>
+          <label class="yn-btn yes-btn"><input type="radio" name="shift" value="Night" onchange="updateBadges()"><span class="yn-dot"></span>🌙 Night</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 INCIDENT -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">4</div><div class="section-title">Any HSE Incident?</div></div>
+      <div class="section-content">
+        <div class="yn-group">
+          <label class="yn-btn yes-btn" onclick="show('incidentBox')"><input type="radio" name="incident" value="Yes"><span class="yn-dot"></span>Yes</label>
+          <label class="yn-btn no-btn"  onclick="hide('incidentBox')"><input type="radio" name="incident" value="No" checked><span class="yn-dot"></span>No</label>
+        </div>
+        <div id="incidentBox" class="conditional">
+          <label class="fl">Incident Description</label>
+          <textarea id="incidentDesc" placeholder="Briefly describe the HSE incident…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 TRAINING -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">5</div><div class="section-title">HSE Trainings Conducted?</div></div>
+      <div class="section-content">
+        <div class="yn-group">
+          <label class="yn-btn yes-btn" onclick="show('trainingBox')"><input type="radio" name="training" value="Yes"><span class="yn-dot"></span>Yes</label>
+          <label class="yn-btn no-btn"  onclick="hide('trainingBox')"><input type="radio" name="training" value="No" checked><span class="yn-dot"></span>No</label>
+        </div>
+        <div id="trainingBox" class="conditional">
+          <div class="form-grid">
+            <div class="field-group"><label class="fl">Training Topic</label><input type="text" id="trainingTopic" placeholder="e.g. Fire Safety…"></div>
+            <div class="field-group"><label class="fl">Participants</label><input type="text" id="trainingParticipants" placeholder="e.g. 12 workers…"></div>
+            <div class="field-group"><label class="fl">Duration</label><input type="text" id="trainingDuration" placeholder="e.g. 45 minutes…"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 INSPECTION -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">6</div><div class="section-title">HSE Inspections Conducted?</div></div>
+      <div class="section-content">
+        <div class="yn-group">
+          <label class="yn-btn yes-btn" onclick="show('inspectionBox')"><input type="radio" name="inspection" value="Yes"><span class="yn-dot"></span>Yes</label>
+          <label class="yn-btn no-btn"  onclick="hide('inspectionBox')"><input type="radio" name="inspection" value="No" checked><span class="yn-dot"></span>No</label>
+        </div>
+        <div id="inspectionBox" class="conditional">
+          <label class="fl" style="margin-bottom:8px;">Inspection Type(s)</label>
+          <div class="insp-options">
+            <label class="insp-chip"><input type="checkbox" name="inspType" value="Monthly Facility Inspection">Monthly Facility Inspection</label>
+            <label class="insp-chip"><input type="checkbox" name="inspType" value="PTW Onsite Inspection">PTW Onsite Inspection</label>
+            <label class="insp-chip"><input type="checkbox" name="inspType" value="Quality Inspection">Quality Inspection</label>
+            <label class="insp-chip"><input type="checkbox" name="inspType" value="Other">Other</label>
+          </div>
+          <div class="field-group"><label class="fl">Location of Facility</label><input type="text" id="inspLocation" placeholder="Enter facility location…"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 HIGH RISK -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">7</div><div class="section-title">High Risk HSE Observations?</div></div>
+      <div class="section-content">
+        <div class="yn-group">
+          <label class="yn-btn yes-btn" onclick="show('observationBox')"><input type="radio" name="highRisk" value="Yes"><span class="yn-dot"></span>Yes</label>
+          <label class="yn-btn no-btn"  onclick="hide('observationBox')"><input type="radio" name="highRisk" value="No" checked><span class="yn-dot"></span>No</label>
+        </div>
+        <div id="observationBox" class="conditional">
+          <label class="fl">Short Description</label>
+          <textarea id="observationDesc" placeholder="Describe the high risk HSE observation…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 PTW -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">8</div><div class="section-title">PTW Related Jobs?</div></div>
+      <div class="section-content">
+        <div class="yn-group">
+          <label class="yn-btn yes-btn" onclick="show('ptwBox')"><input type="radio" name="ptw" value="Yes"><span class="yn-dot"></span>Yes</label>
+          <label class="yn-btn no-btn"  onclick="hide('ptwBox')"><input type="radio" name="ptw" value="No" checked><span class="yn-dot"></span>No</label>
+        </div>
+        <div id="ptwBox" class="conditional">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Select one or more PTW activities:</p>
+          <div class="check-option">
+            <label class="check-label"><input type="checkbox" id="ptwMonitored"><span>PTW Jobs Monitored</span></label>
+            <div class="check-sub"><label class="fl">Details</label><textarea id="ptwMonitoredDesc" placeholder="Describe PTW jobs monitored…"></textarea></div>
+          </div>
+          <div class="check-option">
+            <label class="check-label"><input type="checkbox" id="ptwRMAS"><span>PTW and RMAS Reviewed</span></label>
+            <div class="check-sub"><label class="fl">Details</label><textarea id="ptwRMASDesc" placeholder="Describe PTW and RMAS reviewed…"></textarea></div>
+          </div>
+          <div class="check-option">
+            <label class="check-label"><input type="checkbox" id="ptwDocusign"><span>Docusign Uploaded</span></label>
+            <div class="check-sub"><label class="fl">Details</label><textarea id="ptwDocusignDesc" placeholder="Describe Docusign upload details…"></textarea></div>
+          </div>
+          <div class="check-option">
+            <label class="check-label"><input type="checkbox" id="ptwJSI"><span>PTW JSI Signed</span></label>
+            <div class="check-sub"><label class="fl">Details</label><textarea id="ptwJSIDesc" placeholder="Describe PTW JSI signed…"></textarea></div>
+          </div>
+          <div class="check-option">
+            <label class="check-label"><input type="checkbox" id="ptwRevalidation"><span>PTW Revalidation Signed</span></label>
+            <div class="check-sub"><label class="fl">Details</label><textarea id="ptwRevalidationDesc" placeholder="Describe PTW revalidation signed…"></textarea></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9-11 STATUS -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num" style="font-size:10px;min-width:30px;">9–11</div><div class="section-title">Site Compliance Inspection Visits</div></div>
+      <div class="section-content">
+        <div class="status-row">
+          <div class="status-label">Site visit of <strong>Utility Yard</strong> conducted</div>
+          <div class="status-yn yn-group">
+            <label class="yn-btn yes-btn"><input type="radio" name="utilityYard" value="Yes"><span class="yn-dot"></span>Yes</label>
+            <label class="yn-btn no-btn"><input type="radio" name="utilityYard" value="No" checked><span class="yn-dot"></span>No</label>
+          </div>
+        </div>
+        <div class="status-row">
+          <div class="status-label">Site compliance visit of <strong>Swimming Pool / Pump Room</strong></div>
+          <div class="status-yn yn-group">
+            <label class="yn-btn yes-btn"><input type="radio" name="swimmingPool" value="Yes"><span class="yn-dot"></span>Yes</label>
+            <label class="yn-btn no-btn"><input type="radio" name="swimmingPool" value="No" checked><span class="yn-dot"></span>No</label>
+          </div>
+        </div>
+        <div class="status-row">
+          <div class="status-label">Site compliance visit of <strong>Utility Warehouse</strong></div>
+          <div class="status-yn yn-group">
+            <label class="yn-btn yes-btn"><input type="radio" name="utilityWarehouse" value="Yes"><span class="yn-dot"></span>Yes</label>
+            <label class="yn-btn no-btn"><input type="radio" name="utilityWarehouse" value="No" checked><span class="yn-dot"></span>No</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12 COUNT -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">12</div><div class="section-title">Number of HSE Observations Captured</div></div>
+      <div class="section-content">
+        <div class="obs-counter">
+          <button type="button" class="counter-btn" onclick="changeCount(-1)">−</button>
+          <input type="number" id="obsCount" value="0" min="0">
+          <button type="button" class="counter-btn" onclick="changeCount(1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13 OTHER -->
+    <div class="form-section">
+      <div class="section-header"><div class="section-num">13</div><div class="section-title">Other HSE Related Activities (if any)</div></div>
+      <div class="section-content">
+        <textarea id="otherActivities" placeholder="Mention any other HSE-related activities performed during this shift…" style="min-height:90px;"></textarea>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-area">
+      <button type="button" class="btn-reset" onclick="resetForm()">↺ Reset</button>
+      <button type="button" class="btn-submit" onclick="submitReport()"><span>📄</span> Submit & Export PDF</button>
+    </div>
+
+   </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span>✅</span><span id="toastMsg"></span></div>
+
+<script>
+/* DATE */
+const now = new Date();
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dateStr=`${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+document.getElementById('reportDate').value=dateStr;
+document.getElementById('autoDateDisplay').textContent=dateStr;
+document.getElementById('headerDate').textContent=`${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+
+/* HELPERS */
+const show=id=>document.getElementById(id).classList.add('active');
+const hide=id=>document.getElementById(id).classList.remove('active');
+function updateBadges(){const s=document.querySelector('input[name="shift"]:checked');document.getElementById('headerShift').textContent=s?s.value:'—';}
+function handleHSEO(){document.getElementById('hseoSelect').value==='other'?show('hseoOther'):hide('hseoOther');}
+function changeCount(d){const el=document.getElementById('obsCount');el.value=Math.max(0,parseInt(el.value||0)+d);}
+function showToast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+function resetForm(){document.getElementById('hseForm').reset();document.querySelectorAll('.conditional').forEach(el=>el.classList.remove('active'));document.getElementById('obsCount').value=0;document.getElementById('headerShift').textContent='—';}
+
+/* DATA */
+function getData(){
+  const sel=document.getElementById('hseoSelect').value;
+  return{
+    hseo:sel==='other'?document.getElementById('hseoManual').value:sel,
+    shift:document.querySelector('input[name="shift"]:checked')?.value||'—',
+    date:dateStr,
+    incident:document.querySelector('input[name="incident"]:checked')?.value||'—',
+    incidentDesc:document.getElementById('incidentDesc').value,
+    training:document.querySelector('input[name="training"]:checked')?.value||'—',
+    trainingTopic:document.getElementById('trainingTopic').value,
+    trainingParticipants:document.getElementById('trainingParticipants').value,
+    trainingDuration:document.getElementById('trainingDuration').value,
+    inspection:document.querySelector('input[name="inspection"]:checked')?.value||'—',
+    inspTypes:[...document.querySelectorAll('input[name="inspType"]:checked')].map(c=>c.value),
+    inspLocation:document.getElementById('inspLocation').value,
+    highRisk:document.querySelector('input[name="highRisk"]:checked')?.value||'—',
+    observationDesc:document.getElementById('observationDesc').value,
+    ptw:document.querySelector('input[name="ptw"]:checked')?.value||'—',
+    ptwItems:[
+      document.getElementById('ptwMonitored').checked&&{label:'PTW Jobs Monitored',detail:document.getElementById('ptwMonitoredDesc').value},
+      document.getElementById('ptwRMAS').checked&&{label:'PTW & RMAS Reviewed',detail:document.getElementById('ptwRMASDesc').value},
+      document.getElementById('ptwDocusign').checked&&{label:'Docusign Uploaded',detail:document.getElementById('ptwDocusignDesc').value},
+      document.getElementById('ptwJSI').checked&&{label:'PTW JSI Signed',detail:document.getElementById('ptwJSIDesc').value},
+      document.getElementById('ptwRevalidation').checked&&{label:'PTW Revalidation Signed',detail:document.getElementById('ptwRevalidationDesc').value},
+    ].filter(Boolean),
+    utilityYard:document.querySelector('input[name="utilityYard"]:checked')?.value||'—',
+    swimmingPool:document.querySelector('input[name="swimmingPool"]:checked')?.value||'—',
+    utilityWarehouse:document.querySelector('input[name="utilityWarehouse"]:checked')?.value||'—',
+    obsCount:document.getElementById('obsCount').value,
+    otherActivities:document.getElementById('otherActivities').value
+  };
+}
+
+/* PDF */
+function submitReport(){
+  const d=getData();
+  if(!d.hseo){showToast('⚠️ Please select or enter HSEO name.');return;}
+  if(d.shift==='—'){showToast('⚠️ Please select a shift.');return;}
+
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297;
+  const C={
+    navy:[10,31,60],blue:[26,74,138],accent:[232,160,32],
+    light:[244,247,251],border:[200,216,238],text:[26,44,68],
+    muted:[90,122,154],yes:[26,122,64],no:[192,57,43],
+    white:[255,255,255],subBg:[238,243,255]
+  };
+
+  /* ── HEADER ── */
+  doc.setFillColor(...C.navy); doc.rect(0,0,W,42,'F');
+  doc.setFillColor(...C.accent); doc.rect(0,42,W,2,'F');
+  doc.setFillColor(...C.accent); doc.circle(22,21,12,'F');
+  doc.setTextColor(...C.navy); doc.setFont('helvetica','bold'); doc.setFontSize(9);
+  doc.text('EFS',22,19.5,{align:'center'});
+  doc.setFontSize(5.5); doc.text('EFSIM',22,24.5,{align:'center'});
+  doc.setTextColor(...C.accent); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+  doc.text('EFSIM   ·   TROJENA PROJECT',38,11);
+  doc.setTextColor(...C.white); doc.setFontSize(15.5);
+  doc.text('Daily Shift HSE Activities Summary Report',38,22);
+  doc.setTextColor(180,200,220); doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('Health  ·  Safety  ·  Environment',38,30);
+  doc.setFillColor(20,45,85);
+  doc.roundedRect(130,10,36,14,2,2,'F');
+  doc.roundedRect(168,10,32,14,2,2,'F');
+  doc.setTextColor(180,200,220); doc.setFontSize(6.5);
+  doc.text('DATE',148,15,{align:'center'});
+  doc.text('SHIFT',184,15,{align:'center'});
+  doc.setTextColor(...C.white); doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+  doc.text(`${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`,148,21,{align:'center'});
+  doc.text(d.shift,184,21,{align:'center'});
+  doc.setFillColor(8,24,48); doc.rect(0,44,W,7,'F');
+  doc.setTextColor(150,175,200); doc.setFont('helvetica','normal'); doc.setFontSize(6.5);
+  doc.text(`Report Date: ${d.date}`,10,48.5);
+  doc.text('Form v2.0  ·  HSE Division  ·  CONFIDENTIAL',W-10,48.5,{align:'right'});
+
+  const LM=10, RM=W-10, CW=RM-LM;
+  const COL1=LM+4;        // text left edge inside section
+  const LABX=COL1;        // label x
+  const VALX=COL1+50;     // value / badge x  ← fixed column, ensures inline alignment
+  const ROW=9;            // row height
+  let y=57;
+
+  function checkPage(n=20){
+    if(y+n>H-12){
+      doc.addPage();
+      // mini continuation header
+      doc.setFillColor(...C.navy); doc.rect(0,0,W,10,'F');
+      doc.setFillColor(...C.accent); doc.rect(0,10,W,1,'F');
+      doc.setTextColor(...C.accent); doc.setFont('helvetica','bold'); doc.setFontSize(7);
+      doc.text('EFSIM  ·  TROJENA PROJECT',LM,7);
+      doc.setTextColor(180,200,220); doc.setFont('helvetica','normal'); doc.setFontSize(6.5);
+      doc.text('Daily Shift HSE Activities Summary Report',W/2,7,{align:'center'});
+      y=18;
+    }
+  }
+
+  function secHdr(num,title){
+    checkPage(20);
+    doc.setFillColor(...C.light);
+    doc.roundedRect(LM,y,CW,9,1.5,1.5,'F');
+    doc.setDrawColor(...C.border); doc.setLineWidth(0.3);
+    doc.roundedRect(LM,y,CW,9,1.5,1.5,'S');
+    doc.setFillColor(...C.navy); doc.circle(LM+7,y+4.5,3.8,'F');
+    doc.setTextColor(...C.white); doc.setFont('helvetica','bold'); doc.setFontSize(7);
+    doc.text(String(num),LM+7,y+4.5+2.2,{align:'center'});
+    doc.setTextColor(...C.navy); doc.setFontSize(9.5);
+    doc.text(title,LM+14,y+6);
+    y+=13;
+  }
+
+  /* THE KEY FIX: label and badge share the same y baseline */
+  function inlineRow(label, val, isBadge){
+    checkPage(12);
+    // Label (muted bold, left column)
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...C.muted);
+    doc.text(label+':',LABX,y);
+    if(isBadge){
+      // Pill — starts at VALX, vertically centred on y
+      const col=val==='Yes'?C.yes:C.no;
+      const bw=16, bh=6.5, bx=VALX, by=y-4.6;
+      doc.setFillColor(...col);
+      doc.roundedRect(bx,by,bw,bh,1.5,1.5,'F');
+      doc.setTextColor(...C.white); doc.setFont('helvetica','bold'); doc.setFontSize(8);
+      doc.text(val,bx+bw/2,y,{align:'center'});
+    } else {
+      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...C.text);
+      doc.text(val||'—',VALX,y);
+    }
+    y+=ROW;
+  }
+
+  /* field row: label left, value inline same baseline */
+  function fieldRow(label,value){
+    checkPage(14);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...C.muted);
+    doc.text(label+':',LABX,y);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...C.text);
+    const lines=doc.splitTextToSize(value||'—',CW-55);
+    doc.text(lines,VALX,y);
+    y+=Math.max(ROW,lines.length*5+2);
+  }
+
+  /* status row: label left, badge pinned to right margin — same y baseline */
+  function statusRow(label,val){
+    checkPage(13);
+    doc.setDrawColor(...C.border); doc.setLineWidth(0.2);
+    doc.line(LM,y-2,RM,y-2);
+    // label (may wrap)
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...C.text);
+    const lines=doc.splitTextToSize(label,CW-30);
+    doc.text(lines,COL1,y);
+    // badge — right-aligned, centred on first-line y
+    const col=val==='Yes'?C.yes:C.no;
+    const bw=16,bh=6.5,bx=RM-bw-2,by=y-4.6;
+    doc.setFillColor(...col);
+    doc.roundedRect(bx,by,bw,bh,1.5,1.5,'F');
+    doc.setTextColor(...C.white); doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text(val,bx+bw/2,y,{align:'center'});
+    y+=Math.max(ROW,lines.length*5+2);
+  }
+
+  function subBox(content){
+    if(!content)return;
+    checkPage(18);
+    const lines=doc.splitTextToSize(content,CW-16);
+    const bh=lines.length*5+7;
+    doc.setFillColor(...C.subBg);
+    doc.roundedRect(LM+4,y-1,CW-8,bh,1.5,1.5,'F');
+    doc.setDrawColor(...C.blue); doc.setLineWidth(0.9);
+    doc.line(LM+4,y-1,LM+4,y-1+bh);
+    doc.setLineWidth(0.2);
+    doc.setTextColor(...C.text); doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    doc.text(lines,LM+9,y+4);
+    y+=bh+4;
+  }
+
+  function ptwItem(num,label,detail){
+    checkPage(14);
+    doc.setFillColor(...C.navy); doc.circle(COL1+2,y-1,2.3,'F');
+    doc.setTextColor(...C.white); doc.setFont('helvetica','bold'); doc.setFontSize(6.5);
+    doc.text(String(num),COL1+2,y+0.8,{align:'center'});
+    doc.setTextColor(...C.navy); doc.setFont('helvetica','bold'); doc.setFontSize(9);
+    doc.text(label,COL1+7,y);
+    y+=5.5;
+    if(detail)subBox(detail); else y+=1;
+  }
+
+  /* SECTIONS */
+  secHdr(1,'HSEO Name');         inlineRow('Officer',d.hseo,false);
+  secHdr(2,'Date');              inlineRow('Report Date',d.date,false);
+  secHdr(3,'Shift');             inlineRow('Shift',d.shift,true);
+
+  secHdr(4,'HSE Incident');
+  inlineRow('Any Incident',d.incident,true);
+  if(d.incident==='Yes'&&d.incidentDesc){y+=1;doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...C.muted);doc.text('Description:',LABX,y);y+=5;subBox(d.incidentDesc);}
+
+  secHdr(5,'HSE Trainings');
+  inlineRow('Training Conducted',d.training,true);
+  if(d.training==='Yes'){fieldRow('Topic',d.trainingTopic);fieldRow('Participants',d.trainingParticipants);fieldRow('Duration',d.trainingDuration);}
+
+  secHdr(6,'HSE Inspections');
+  inlineRow('Inspection Conducted',d.inspection,true);
+  if(d.inspection==='Yes'){fieldRow('Type(s)',d.inspTypes.join(', ')||'—');fieldRow('Location',d.inspLocation);}
+
+  secHdr(7,'High Risk HSE Observations');
+  inlineRow('High Risk Obs',d.highRisk,true);
+  if(d.highRisk==='Yes'&&d.observationDesc){y+=1;doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...C.muted);doc.text('Description:',LABX,y);y+=5;subBox(d.observationDesc);}
+
+  secHdr(8,'PTW Related Jobs');
+  inlineRow('PTW Jobs',d.ptw,true);
+  if(d.ptw==='Yes'&&d.ptwItems.length>0){y+=1;d.ptwItems.forEach((item,i)=>ptwItem(i+1,item.label,item.detail));}
+
+  secHdr('9–11','Site Compliance Inspection Visits');
+  y+=2;
+  statusRow('Site visit of Utility Yard conducted',d.utilityYard);
+  statusRow('Site compliance visit of Swimming Pool / Pump Room conducted',d.swimmingPool);
+  statusRow('Site compliance visit of Utility Warehouse conducted',d.utilityWarehouse);
+  y+=3;
+
+  secHdr(12,'Number of HSE Observations Captured');
+  checkPage(12);
+  doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...C.muted);
+  doc.text('Total Observations:',LABX,y);
+  const nbw=22,nbh=8,nbx=VALX,nby=y-5.5;
+  doc.setFillColor(...C.blue); doc.roundedRect(nbx,nby,nbw,nbh,2,2,'F');
+  doc.setTextColor(...C.white); doc.setFont('helvetica','bold'); doc.setFontSize(11);
+  doc.text(String(d.obsCount),nbx+nbw/2,y+1,{align:'center'});
+  y+=ROW+2;
+
+  secHdr(13,'Other HSE Related Activities');
+  if(d.otherActivities)subBox(d.otherActivities);
+  else{doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(...C.muted);doc.text('None reported.',COL1,y);y+=7;}
+
+  /* FOOTER every page */
+  const pageCount=doc.getNumberOfPages();
+  for(let i=1;i<=pageCount;i++){
+    doc.setPage(i);
+    doc.setFillColor(...C.navy); doc.rect(0,H-9,W,9,'F');
+    doc.setDrawColor(...C.accent); doc.setLineWidth(0.5); doc.line(0,H-9,W,H-9);
+    doc.setTextColor(150,175,200); doc.setFont('helvetica','normal'); doc.setFontSize(6.5);
+    doc.text('EFSIM · Trojena Project · HSE Division',LM,H-3.5);
+    doc.text(`Page ${i} of ${pageCount}  ·  CONFIDENTIAL`,RM,H-3.5,{align:'right'});
+  }
+
+  const fn=`HSE_Shift_Report_${d.hseo.replace(/\s+/g,'_')}_${d.shift}_${now.getDate()}-${now.getMonth()+1}-${now.getFullYear()}.pdf`;
+  doc.save(fn);
+  showToast(`✅ PDF exported: ${fn}`);
+}
+</script>
+</body>
+</html>
